@@ -72,7 +72,7 @@ file under, the same for every language, and `keys` what stands before its keys 
 
 ```
 created   messages/de/app.php (2 machine)
-1 file(s) written; 2 text(s) translated by a provider: review them (--show-machine).
+1 file(s) written; 2 text(s) by a provider to review (--show-machine).
 ```
 
 What a person changed in a written file becomes theirs and is never asked of a provider again. A text a provider
@@ -96,6 +96,31 @@ One text may need two translations: "Save" of a document and "Save" of money. Sa
 
 `*` is any part of a key, dots included, and the first pattern that fits counts. The messages that got a new context are
 translated again on the next sync; those a person wrote stay. Patterns no message has are named: a typo, perhaps.
+
+## Glossary
+
+Names no translation changes, and words with a translation of their own:
+
+```php
+'eugene-erg/yii-icu-i18n-translator' => [
+    'glossary' => [
+        'keep' => ['Acme Pay', 'GitHub'],
+        'terms' => ['checkout' => ['ru' => 'оформление заказа', 'de' => 'Kasse']],
+    ],
+],
+```
+
+- Names are guaranteed with every provider: they go as placeholders and come back as they were.
+- Terms are given to the providers that can follow them: language models, in the case and the number the sentence needs.
+  DeepL, Google Cloud Advanced and Amazon take a glossary you made in their service, see their packages.
+- What is translated already does not change by itself. Have the messages of a word translated again, but for what people
+  wrote:
+
+```bash
+./yii icu-i18n:sync --retranslate=checkout --retranslate="Acme Pay"
+```
+
+See [Glossary](https://github.com/EugeneErg/icu-i18n-translator#glossary) of the translator.
 
 ## At run time
 

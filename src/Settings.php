@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\YiiIcuI18nTranslator;
 
+use EugeneErg\IcuI18nTranslator\Glossary;
 use InvalidArgumentException;
 
 use function array_is_list;
@@ -24,6 +25,7 @@ final readonly class Settings
      * @param list<object|string> $providers objects, or ids of the container
      * @param array<string, object|string> $formatters by format: objects, or ids of the container
      * @param array<array-key, string> $contexts what messages are about, by category and key
+     * @param Glossary $glossary names that stay as they are, and terms with a translation of their own
      */
     public function __construct(
         public string|null $url = null,
@@ -36,6 +38,7 @@ final readonly class Settings
         public array $providers = [],
         public array $formatters = [],
         public array $contexts = [],
+        public Glossary $glossary = new Glossary(),
     ) {
     }
 
@@ -63,6 +66,7 @@ final readonly class Settings
             providers: self::services($own, 'providers'),
             formatters: self::formatters($own),
             contexts: self::contexts($own),
+            glossary: self::glossary($own),
         );
     }
 
@@ -150,6 +154,25 @@ final readonly class Settings
         }
 
         return $result;
+    }
+
+    /**
+     * @param array<mixed> $own
+     */
+    private static function glossary(array $own): Glossary
+    {
+        $value = $own['glossary'] ?? [];
+        $value = is_array($value) ? $value : throw self::invalid('glossary', 'an array');
+        $given = $value['terms'] ?? [];
+        $terms = [];
+
+        foreach (is_array($given) ? $given : throw self::invalid('terms', 'translations by term and language') as $term => $translations) {
+            foreach (is_array($translations) ? $translations : throw self::invalid('terms', 'translations by term and language') as $locale => $translation) {
+                $terms[$term][(string) $locale] = is_string($translation) ? $translation : throw self::invalid('terms', 'translations by term and language');
+            }
+        }
+
+        return new Glossary(self::strings($value, 'keep'), $terms);
     }
 
     /**

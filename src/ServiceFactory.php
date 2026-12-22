@@ -88,7 +88,7 @@ final readonly class ServiceFactory
                 : throw new InvalidArgumentException("The formatter \"{$format}\" must implement FormatterInterface, " . get_debug_type($formatter) . ' given.');
         }
 
-        return $storage->translator($providers, $formatters);
+        return $storage->translator($providers, $formatters, glossary: $this->settings->glossary);
     }
 
     public function sync(Translator $translator): CatalogSync

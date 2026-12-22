@@ -98,7 +98,7 @@ final class CommandsTest extends TestCase
             ];
 
             PHP, file_get_contents($this->root . '/messages/de/app.php'));
-        $this->assertStringContainsString('1 file(s) written; 2 text(s) translated by a provider', $tester->getDisplay());
+        $this->assertStringContainsString('1 file(s) written; 2 text(s) by a provider', $tester->getDisplay());
         $this->assertStringContainsString('home.welcome, cart.items', $tester->getDisplay());
     }
 
@@ -118,6 +118,17 @@ final class CommandsTest extends TestCase
         $this->assertStringContainsString('Not written: home.welcome of', $tester->getDisplay());
         $this->assertStringContainsString('contexts: home.*.', $tester->getDisplay());
         $this->assertStringContainsString('2 translation(s) were left out', $tester->getDisplay());
+    }
+
+    #[Test]
+    public function theWordsGivenAreTranslatedAgain(): void
+    {
+        $this->tester(InstallCommand::class)->execute([]);
+        $this->tester(SyncCommand::class)->execute([]);
+        $tester = $this->tester(SyncCommand::class);
+        $tester->execute(['--retranslate' => ['welcome']]);
+
+        $this->assertStringContainsString('Translated again: 1.', $tester->getDisplay());
     }
 
     #[Test]

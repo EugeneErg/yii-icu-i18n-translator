@@ -23,6 +23,9 @@ return [
         ],
         // what messages are about, by category and key: 'app.order.status.*' => 'state of an order'
         'contexts' => [],
+        // names no translation changes: ['Acme Pay']; and words with a translation of their own:
+        // ['checkout' => ['ru' => 'оформление заказа']]
+        'glossary' => ['keep' => [], 'terms' => []],
         // tried in order: objects, or ids of the container
         'providers' => [],
         // by format, besides "php"
