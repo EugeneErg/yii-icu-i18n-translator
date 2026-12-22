@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use EugeneErg\IcuI18nTranslator\Glossary;
 use EugeneErg\YiiIcuI18nTranslator\Settings;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -39,10 +40,11 @@ final class SettingsTest extends TestCase
             'providers' => ['deepl', $provider],
             'formatters' => ['json' => 'json.formatter'],
             'contexts' => ['app.*' => 'the shop'],
+            'glossary' => ['keep' => ['Acme'], 'terms' => ['cart' => ['de' => 'Korb']]],
         ]]);
 
         $this->assertEquals(
-            new Settings('pdo-sqlite:///:memory:', '/tmp/x.sqlite', 'tr_', 'en', ['de', 'fr'], '/app', [['a/{locale}.json', 'json', null, null], ['b/{locale}/{path}.xlf', 'xlf', 'b/{path}.xlf', '{path}.']], ['deepl', $provider], ['json' => 'json.formatter'], ['app.*' => 'the shop']),
+            new Settings('pdo-sqlite:///:memory:', '/tmp/x.sqlite', 'tr_', 'en', ['de', 'fr'], '/app', [['a/{locale}.json', 'json', null, null], ['b/{locale}/{path}.xlf', 'xlf', 'b/{path}.xlf', '{path}.']], ['deepl', $provider], ['json' => 'json.formatter'], ['app.*' => 'the shop'], new Glossary(['Acme'], ['cart' => ['de' => 'Korb']])),
             $settings,
         );
     }
@@ -90,5 +92,13 @@ final class SettingsTest extends TestCase
         yield 'contexts' => [['contexts' => 'x'], "\$params['eugene-erg/yii-icu-i18n-translator']['contexts'] must be an array."];
 
         yield 'a context' => [['contexts' => ['a' => 5]], "\$params['eugene-erg/yii-icu-i18n-translator']['contexts'] must be strings by key."];
+
+        yield 'glossary' => [['glossary' => 'x'], "\$params['eugene-erg/yii-icu-i18n-translator']['glossary'] must be an array."];
+
+        yield 'names' => [['glossary' => ['keep' => [5]]], "\$params['eugene-erg/yii-icu-i18n-translator']['keep'] must be a list of strings."];
+
+        foreach (['x', ['cart' => 'Korb'], ['cart' => ['de' => 5]]] as $number => $terms) {
+            yield 'terms ' . $number => [['glossary' => ['terms' => $terms]], "\$params['eugene-erg/yii-icu-i18n-translator']['terms'] must be translations by term and language."];
+        }
     }
 }

@@ -39,7 +39,8 @@ final class SyncCommand extends Command
             ->addOption('source', null, InputOption::VALUE_REQUIRED, 'the language the files are written in (default: the source of the params)')
             ->addOption('locale', null, InputOption::VALUE_REQUIRED|InputOption::VALUE_IS_ARRAY, 'the languages to write (default: the locales of the params)')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'list the files that would be written, translate nothing')
-            ->addOption('show-machine', null, InputOption::VALUE_NONE, 'list the keys a provider translated');
+            ->addOption('show-machine', null, InputOption::VALUE_NONE, 'list the keys a provider translated')
+            ->addOption('retranslate', null, InputOption::VALUE_REQUIRED|InputOption::VALUE_IS_ARRAY, 'translate the messages with this word again, but for what people wrote');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -53,6 +54,9 @@ final class SyncCommand extends Command
         $locales = $given !== [] ? $given : $this->locales;
         $dryRun = (bool) $input->getOption('dry-run');
 
+        /** @var list<string> $retranslate */
+        $retranslate = $input->getOption('retranslate');
+
         if ($locales === []) {
             $io->error("Nothing to do: set the locales of \$params['eugene-erg/yii-icu-i18n-translator'] or pass --locale.");
 
@@ -60,7 +64,7 @@ final class SyncCommand extends Command
         }
 
         try {
-            $result = $this->sync->sync($source, $locales, $dryRun);
+            $result = $this->sync->sync($source, $locales, $dryRun, $retranslate);
         } catch (TranslatorExceptionInterface $exception) {
             $io->error($exception->getMessage());
 
