@@ -57,8 +57,8 @@ Other files, for example XLIFF for translators, take a formatter and a pattern:
 
 yiisoft/config appends lists, so this pattern is added to the default one, `messages/{locale}/{path}.php`.
 
-A pattern is `[template, format, name]` relative to `root` (`@root`); the name is what the translator keeps the
-file under, the same for every language. A wrong value is reported with its key when the container is built.
+A pattern is `[template, format, name, keys]` relative to `root` (`@root`); the name is what the translator keeps the
+file under, the same for every language, and `keys` what stands before its keys in the [contexts](#contexts). Both may be left out. A wrong value is reported with its key when the container is built.
 
 ## Translating messages/
 
@@ -77,6 +77,25 @@ created   messages/de/app.php (2 machine)
 
 What a person changed in a written file becomes theirs and is never asked of a provider again. A text a provider
 wrote stays marked as machine until someone approves it with `Translator::approveMachineTranslations()`.
+
+A translation that cannot be written, or that no provider made, is left out of its file and listed; the command then exits
+with 1, so CI sees it. The next sync asks for it again.
+
+## Contexts
+
+One text may need two translations: "Save" of a document and "Save" of money. Say what a message is about by its category and key:
+
+```php
+'eugene-erg/yii-icu-i18n-translator' => [
+    'contexts' => [
+        'app.order.status.*' => 'state of an order',
+        '*.button' => 'command on a button',
+    ],
+],
+```
+
+`*` is any part of a key, dots included, and the first pattern that fits counts. The messages that got a new context are
+translated again on the next sync; those a person wrote stay. Patterns no message has are named: a typo, perhaps.
 
 ## At run time
 
@@ -100,11 +119,23 @@ composer check      # pint --test, phpstan (level max, strict and deprecation ru
 
 The tests build a `yiisoft/di` container from the package's own `params.php` and `di.php`.
 
+## Upgrading to 2.x
+
+For `eugene-erg/icu-i18n-translator` 5: a sync of 400 keys makes tens of queries instead of thousands. The tables stay as
+they are.
+
+- Update the providers and formats together with this package: `composer update "eugene-erg/*" -W`.
+- A provider of your own has one method for texts, see
+  [Upgrading to 5.x](https://github.com/EugeneErg/icu-i18n-translator#upgrading-to-5x) of the translator.
+- The sync now says which translations were left out and fails: before, they were missing without a word.
+- `CatalogSync::sync()` returns a `SyncResult`: what it returned is in its `files`.
+
 ## Supported versions
 
 | Version | Since | Bug fixes | Security fixes |
 |---|---|---|---|
-| 1.x — LTS | 2026-12-03 | until 2.0 | until 2028-12-03 |
+| 2.x — LTS | 2026-12-22 | until 3.0 | until 2028-12-22 |
+| 1.x | 2026-12-03 | — | until 2027-12-03 |
 
 What the rows promise, and how to report a vulnerability: the [support policy](https://github.com/EugeneErg/.github/blob/main/SUPPORT.md) and the [security policy](https://github.com/EugeneErg/.github/blob/main/SECURITY.md).
 

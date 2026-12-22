@@ -35,13 +35,14 @@ final class SettingsTest extends TestCase
             'source' => 'en',
             'locales' => ['de', 'fr'],
             'root' => '/app',
-            'patterns' => [['a/{locale}.json', 'json'], ['b/{locale}/{path}.xlf', 'xlf', 'b/{path}.xlf']],
+            'patterns' => [['a/{locale}.json', 'json'], ['b/{locale}/{path}.xlf', 'xlf', 'b/{path}.xlf', '{path}.']],
             'providers' => ['deepl', $provider],
             'formatters' => ['json' => 'json.formatter'],
+            'contexts' => ['app.*' => 'the shop'],
         ]]);
 
         $this->assertEquals(
-            new Settings('pdo-sqlite:///:memory:', '/tmp/x.sqlite', 'tr_', 'en', ['de', 'fr'], '/app', [['a/{locale}.json', 'json', null], ['b/{locale}/{path}.xlf', 'xlf', 'b/{path}.xlf']], ['deepl', $provider], ['json' => 'json.formatter']),
+            new Settings('pdo-sqlite:///:memory:', '/tmp/x.sqlite', 'tr_', 'en', ['de', 'fr'], '/app', [['a/{locale}.json', 'json', null, null], ['b/{locale}/{path}.xlf', 'xlf', 'b/{path}.xlf', '{path}.']], ['deepl', $provider], ['json' => 'json.formatter'], ['app.*' => 'the shop']),
             $settings,
         );
     }
@@ -84,6 +85,10 @@ final class SettingsTest extends TestCase
 
         yield 'a formatter' => [['formatters' => ['json' => 5]], "\$params['eugene-erg/yii-icu-i18n-translator']['formatters'] must be objects or container ids by format."];
 
-        yield 'a pattern' => [['patterns' => [['x']]], "\$params['eugene-erg/yii-icu-i18n-translator']['patterns'] must be a list of [template, format, name]."];
+        yield 'a pattern' => [['patterns' => [['x']]], "\$params['eugene-erg/yii-icu-i18n-translator']['patterns'] must be a list of [template, format, name, keys]."];
+
+        yield 'contexts' => [['contexts' => 'x'], "\$params['eugene-erg/yii-icu-i18n-translator']['contexts'] must be an array."];
+
+        yield 'a context' => [['contexts' => ['a' => 5]], "\$params['eugene-erg/yii-icu-i18n-translator']['contexts'] must be strings by key."];
     }
 }

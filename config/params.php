@@ -17,10 +17,12 @@ return [
         'locales' => [],
         // the folder the patterns are relative to
         'root' => '@root',
-        // [template, format, name the translator keeps the file under]
+        // [template, format, name the translator keeps the file under, what stands before its keys in the contexts]
         'patterns' => [
-            ['messages/{locale}/{path}.php', 'php', 'messages/{path}.php'],
+            ['messages/{locale}/{path}.php', 'php', 'messages/{path}.php', '{path}.'],
         ],
+        // what messages are about, by category and key: 'app.order.status.*' => 'state of an order'
+        'contexts' => [],
         // tried in order: objects, or ids of the container
         'providers' => [],
         // by format, besides "php"

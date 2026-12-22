@@ -16,6 +16,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tests\Support\App;
 use Tests\Support\Folder;
+use Tests\Support\RefusingTranslator;
 
 use function file_get_contents;
 use function file_put_contents;
@@ -99,6 +100,24 @@ final class CommandsTest extends TestCase
             PHP, file_get_contents($this->root . '/messages/de/app.php'));
         $this->assertStringContainsString('1 file(s) written; 2 text(s) translated by a provider', $tester->getDisplay());
         $this->assertStringContainsString('home.welcome, cart.items', $tester->getDisplay());
+    }
+
+    #[Test]
+    public function translationsLeftOutFailTheCommandAndUnusedContextsAreTold(): void
+    {
+        $this->container = App::container($this->root, [Settings::PARAMS => [
+            'source' => 'en-US',
+            'locales' => ['de'],
+            'providers' => [new RefusingTranslator()],
+            'contexts' => ['app.home.*' => 'the front page', 'home.*' => 'a typo'],
+        ]]);
+        $this->tester(InstallCommand::class)->execute([]);
+        $tester = $this->tester(SyncCommand::class);
+
+        $this->assertSame(Command::FAILURE, $tester->execute([]));
+        $this->assertStringContainsString('Not written: home.welcome of', $tester->getDisplay());
+        $this->assertStringContainsString('contexts: home.*.', $tester->getDisplay());
+        $this->assertStringContainsString('2 translation(s) were left out', $tester->getDisplay());
     }
 
     #[Test]

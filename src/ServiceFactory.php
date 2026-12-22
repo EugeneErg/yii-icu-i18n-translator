@@ -96,10 +96,10 @@ final readonly class ServiceFactory
         $patterns = [];
 
         foreach ($this->settings->patterns as $pattern) {
-            $patterns[] = new FilePattern($pattern[0], $pattern[1], $pattern[2] ?? null);
+            $patterns[] = new FilePattern($pattern[0], $pattern[1], $pattern[2] ?? null, keys: $pattern[3] ?? null);
         }
 
-        return new CatalogSync($translator, $this->aliases->get($this->settings->root), $patterns);
+        return new CatalogSync($translator, $this->aliases->get($this->settings->root), $patterns, $this->settings->contexts);
     }
 
     /**
