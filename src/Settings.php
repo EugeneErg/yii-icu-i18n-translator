@@ -20,9 +20,10 @@ final readonly class Settings
 
     /**
      * @param list<string> $locales
-     * @param list<array{0: string, 1: string, 2?: string|null}> $patterns template, format, name
+     * @param list<array{0: string, 1: string, 2?: string|null, 3?: string|null}> $patterns template, format, name, what stands before the keys
      * @param list<object|string> $providers objects, or ids of the container
      * @param array<string, object|string> $formatters by format: objects, or ids of the container
+     * @param array<array-key, string> $contexts what messages are about, by category and key
      */
     public function __construct(
         public string|null $url = null,
@@ -31,9 +32,10 @@ final readonly class Settings
         public string|null $source = null,
         public array $locales = [],
         public string $root = '@root',
-        public array $patterns = [['messages/{locale}/{path}.php', 'php', 'messages/{path}.php']],
+        public array $patterns = [['messages/{locale}/{path}.php', 'php', 'messages/{path}.php', '{path}.']],
         public array $providers = [],
         public array $formatters = [],
+        public array $contexts = [],
     ) {
     }
 
@@ -60,6 +62,7 @@ final readonly class Settings
             patterns: self::patterns($own) ?? $defaults->patterns,
             providers: self::services($own, 'providers'),
             formatters: self::formatters($own),
+            contexts: self::contexts($own),
         );
     }
 
@@ -135,7 +138,24 @@ final readonly class Settings
     /**
      * @param array<mixed> $own
      *
-     * @return list<array{0: string, 1: string, 2?: string|null}>|null
+     * @return array<array-key, string>
+     */
+    private static function contexts(array $own): array
+    {
+        $value = $own['contexts'] ?? [];
+        $result = [];
+
+        foreach (is_array($value) ? $value : throw self::invalid('contexts', 'an array') as $key => $context) {
+            $result[$key] = is_string($context) ? $context : throw self::invalid('contexts', 'strings by key');
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param array<mixed> $own
+     *
+     * @return list<array{0: string, 1: string, 2?: string|null, 3?: string|null}>|null
      */
     private static function patterns(array $own): array|null
     {
@@ -149,12 +169,13 @@ final readonly class Settings
             $template = is_array($pattern) ? $pattern[0] ?? null : null;
             $format = is_array($pattern) ? $pattern[1] ?? null : null;
             $name = is_array($pattern) ? $pattern[2] ?? null : null;
+            $keys = is_array($pattern) ? $pattern[3] ?? null : null;
 
-            if (!is_string($template) || !is_string($format) || ($name !== null && !is_string($name))) {
-                throw self::invalid('patterns', 'a list of [template, format, name]');
+            if (!is_string($template) || !is_string($format) || ($name !== null && !is_string($name)) || ($keys !== null && !is_string($keys))) {
+                throw self::invalid('patterns', 'a list of [template, format, name, keys]');
             }
 
-            $result[] = [$template, $format, $name];
+            $result[] = [$template, $format, $name, $keys];
         }
 
         return $result;
