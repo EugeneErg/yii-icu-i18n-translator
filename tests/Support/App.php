@@ -20,13 +20,15 @@ final class App
 {
     /**
      * @param array<mixed> $params merged over the package's
+     * @param array<string, mixed> $services of the application
      */
-    public static function container(string $root, array $params = []): ContainerInterface
+    public static function container(string $root, array $params = [], array $services = []): ContainerInterface
     {
         $params = array_replace_recursive(self::params(), $params);
 
         return new Container(ContainerConfig::create()->withDefinitions([
             ...self::definitions($params),
+            ...$services,
             Aliases::class => new Aliases(['@root' => $root, '@runtime' => $root . '/runtime']),
         ]));
     }

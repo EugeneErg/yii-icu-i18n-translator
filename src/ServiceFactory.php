@@ -20,6 +20,8 @@ use InvalidArgumentException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use Yiisoft\Aliases\Aliases;
 
 use function dirname;
@@ -88,7 +90,7 @@ final readonly class ServiceFactory
                 : throw new InvalidArgumentException("The formatter \"{$format}\" must implement FormatterInterface, " . get_debug_type($formatter) . ' given.');
         }
 
-        return $storage->translator($providers, $formatters, glossary: $this->settings->glossary);
+        return $storage->translator($providers, $formatters, glossary: $this->settings->glossary, logger: $this->logger());
     }
 
     public function sync(Translator $translator): CatalogSync
@@ -106,6 +108,16 @@ final readonly class ServiceFactory
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
+    /**
+     * The logger of the application: yiisoft/log, or whatever the container has.
+     */
+    private function logger(): LoggerInterface
+    {
+        $logger = $this->container->has(LoggerInterface::class) ? $this->container->get(LoggerInterface::class) : null;
+
+        return $logger instanceof LoggerInterface ? $logger : new NullLogger();
+    }
+
     private function resolve(object|string $service): mixed
     {
         return is_string($service) ? $this->container->get($service) : $service;

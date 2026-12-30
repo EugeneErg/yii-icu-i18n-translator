@@ -60,6 +60,9 @@ yiisoft/config appends lists, so this pattern is added to the default one, `mess
 A pattern is `[template, format, name, keys]` relative to `root` (`@root`); the name is what the translator keeps the
 file under, the same for every language, and `keys` what stands before its keys in the [contexts](#contexts). Both may be left out. A wrong value is reported with its key when the container is built.
 
+A provider that fails (an expired key, a service that is down) is a warning of the `Psr\Log\LoggerInterface` of the
+container, though the next one translates.
+
 ## Translating messages/
 
 ```bash
