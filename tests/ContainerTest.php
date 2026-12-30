@@ -16,9 +16,12 @@ use EugeneErg\YiiIcuI18nTranslator\Settings;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use stdClass;
 use Tests\Support\App;
+use Tests\Support\FailingTranslator;
 use Tests\Support\Folder;
+use Tests\Support\RecordingLogger;
 use Yiisoft\Di\BuildingException;
 
 /**
@@ -66,6 +69,25 @@ final class ContainerTest extends TestCase
         $this->assertInstanceOf(SyncCommand::class, $container->get(SyncCommand::class));
         $this->assertInstanceOf(InstallCommand::class, $container->get(InstallCommand::class));
         $this->assertSame($container->get(Translator::class), $container->get(Translator::class));
+    }
+
+    #[Test]
+    public function aProviderThatFailsIsInTheLogOfTheApplication(): void
+    {
+        $logger = new RecordingLogger();
+        $container = App::container(
+            $this->root,
+            ['eugene-erg/yii-icu-i18n-translator' => ['providers' => [new FailingTranslator(), new DictionaryTranslator(['Hello' => 'Привет'])]]],
+            [LoggerInterface::class => $logger],
+        );
+        $storage = $container->get(DbalStorage::class);
+        $translator = $container->get(Translator::class);
+        $this->assertInstanceOf(DbalStorage::class, $storage);
+        $this->assertInstanceOf(Translator::class, $translator);
+        $storage->schema()->install($storage->connection);
+
+        $this->assertSame('Привет', $translator->translateText('Hello', 'ru', 'en'));
+        $this->assertSame(['Translation provider Tests\\Support\\FailingTranslator failed (en to ru): wrong key'], $logger->records);
     }
 
     #[Test]
